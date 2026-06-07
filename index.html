@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate Cricket Auction 2026</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #0f172a; color: white; margin: 0; padding: 20px; }
+        .container { max-width: 1200px; margin: auto; }
+        h1, h2, h3 { color: #38bdf8; text-align: center; margin-top: 0; }
+        
+        /* Menus */
+        #main-menu, #setup-screen { text-align: center; margin-top: 50px; }
+        .menu-btn { padding: 20px 40px; font-size: 1.5em; margin: 10px; background: linear-gradient(135deg, #2563eb, #1e40af); color: white; border: none; border-radius: 10px; cursor: pointer; transition: 0.3s; }
+        .menu-btn:hover { transform: scale(1.05); }
+        .menu-btn.intl { background: linear-gradient(135deg, #10b981, #047857); }
+
+        .team-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; margin-top: 20px; }
+        .team-btn { display: flex; align-items: center; gap: 10px; padding: 15px 25px; font-size: 1.2em; background-color: #1e293b; color: white; border: 2px solid #38bdf8; border-radius: 8px; cursor: pointer; transition: 0.3s; }
+        .team-btn:hover { background-color: #38bdf8; color: #0f172a; font-weight: bold; }
+        .logo-badge { width: 30px; height: 30px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 0.8em; font-weight: bold; color: white; }
+
+        /* Auction Screen */
+        #auction-screen { display: none; }
+        .main-layout { display: flex; gap: 20px; flex-wrap: wrap; }
+        
+        /* Player Card */
+        .auction-center { flex: 2; background-color: #1e293b; padding: 20px; border-radius: 12px; border: 2px solid #475569; position: relative; }
+        .cheat-btn { position: absolute; top: 20px; right: 20px; background-color: #fbbf24; color: #000; font-weight: bold; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; box-shadow: 0 0 10px #fbbf24; }
+        .cheat-btn:hover { background-color: #f59e0b; }
+
+        .player-info { text-align: center; background-color: #0f172a; padding: 20px; border-radius: 10px; margin-bottom: 20px; border: 1px solid #38bdf8;}
+        .player-name { font-size: 2.5em; color: #fbbf24; margin: 0 0 10px 0; }
+        .player-cat { background-color: #38bdf8; color: #0f172a; padding: 5px 10px; border-radius: 5px; font-weight: bold; font-size: 0.9em; }
+        .player-stats { background-color: #334155; display: inline-block; padding: 8px 15px; border-radius: 5px; margin-top: 15px; font-family: monospace; font-size: 1.1em; color: #f8fafc; }
+        .bid-status { font-size: 1.5em; color: #4ade80; margin: 15px 0; }
+        
+        .controls { display: flex; justify-content: center; gap: 10px; margin-bottom: 15px; flex-wrap: wrap;}
+        button.action { padding: 12px 20px; font-size: 1.1em; cursor: pointer; border: none; border-radius: 8px; font-weight: bold; }
+        .btn-bid { background-color: #22c55e; color: white; }
+        .btn-pass { background-color: #3b82f6; color: white; }
+        .btn-skip { background-color: #ef4444; color: white; }
+        .btn-next { background-color: #f59e0b; color: #000; display: none; width: 100%; font-size: 1.3em;}
+        button:disabled { background-color: #64748b; cursor: not-allowed; }
+        
+        .log-box { background-color: #020617; padding: 15px; height: 180px; overflow-y: auto; font-family: monospace; border-radius: 8px; border: 1px solid #334155;}
+        .log-entry { margin: 5px 0; color: #cbd5e1; border-bottom: 1px solid #1e293b; padding-bottom: 3px; }
+
+        /* Dashboards */
+        .dashboards { flex: 1; display: flex; flex-direction: column; gap: 15px; min-width: 300px; }
+        .my-team-card { background-color: #047857; padding: 15px; border-radius: 10px; border: 2px solid #34d399; }
+        .bot-teams-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .bot-card { background-color: #1e293b; padding: 10px; border-radius: 8px; font-size: 0.9em; text-align: center; border: 1px solid #475569;}
+        
+        .roster-list { list-style: none; padding: 0; margin: 10px 0 0 0; max-height: 150px; overflow-y: auto; font-size: 0.9em; }
+        .roster-list li { padding: 4px 0; border-bottom: 1px dashed #ffffff40; display: flex; justify-content: space-between;}
+    </style>
+</head>
+<body>
+
+<div class="container">
+    
+    <!-- MAIN MENU -->
+    <div id="main-menu">
+        <h1>🏏 Ultimate Cricket Auction</h1>
+        <p style="font-size: 1.2em; color: #cbd5e1;">Select your game mode</p>
+        <button class="menu-btn" onclick="selectMode('IPL')">🏆 Mega IPL Auction<br><span style="font-size: 0.6em;">10 Teams | 100 Cr Purse</span></button>
+        <button class="menu-btn intl" onclick="selectMode('INTL')">🌍 International Draft<br><span style="font-size: 0.6em;">16 Teams | 150 Cr Purse</span></button>
+    </div>
+
+    <!-- SETUP SCREEN -->
+    <div id="setup-screen" style="display: none;">
+        <h1 id="setup-title">Select Your Team</h1>
+        <div class="team-grid" id="team-selection"></div>
+    </div>
+
+    <!-- AUCTION SCREEN -->
+    <div id="auction-screen">
+        <h1 id="auction-title">🏏 Live Auction Arena</h1>
+        <div class="main-layout">
+            
+            <div class="auction-center">
+                <button class="cheat-btn" onclick="cheatMoney()">💰 Cheat (+20 Cr)</button>
+                <div class="player-info">
+                    <h2 class="player-name" id="p-name">Loading...</h2>
+                    <span class="player-cat" id="p-category">Category</span>
+                    <br>
+                    <div class="player-stats" id="p-stats">Matches: 0 | Runs: 0 | Wickets: 0</div>
+                    <p style="margin-top: 15px; font-size: 1.2em;">Base Price: <strong id="p-base">0</strong> Cr</p>
+                    <div class="bid-status">
+                        Current Bid: <strong id="current-bid">0.0</strong> Cr <br>
+                        <span style="font-size: 0.7em; color: #cbd5e1;">Highest Bidder: <span id="current-bidder" style="color: white;">None</span></span>
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <button class="action btn-bid" id="btn-bid" onclick="userBid()">Raise Paddle (+0.5 Cr)</button>
+                    <button class="action btn-pass" id="btn-pass" onclick="userPass()">Pass (Let Bots Fight)</button>
+                    <button class="action btn-skip" id="btn-skip" onclick="skipPlayer()">⏭️ Skip (Force Unsold)</button>
+                </div>
+                <button class="action btn-next" id="btn-next" onclick="loadNextPlayer()">Bring Next Player ➡️</button>
+
+                <h3 style="text-align: left; margin-bottom: 5px;">Live Auction Log</h3>
+                <div class="log-box" id="log-box"></div>
+            </div>
+
+            <div class="dashboards">
+                <div class="my-team-card">
+                    <h2 id="my-team-name" style="color: white; margin: 0 0 10px 0;">My Team</h2>
+                    <p style="margin: 5px 0;">Budget: <strong><span id="my-budget">0.0</span> Cr</strong></p>
+                    <p style="margin: 5px 0;">Squad Size: <span id="my-count">0</span>/<span id="max-players-ui">25</span> (Min <span id="min-players-ui">20</span> required)</p>
+                    <ul class="roster-list" id="my-roster"></ul>
+                </div>
+
+                <h3 style="margin-bottom: 0;">Rival Franchises</h3>
+                <div class="bot-teams-grid" id="bot-dashboards"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- MASSIVE DATABASE: 210+ REAL PLAYERS ---
+    // Format: [Name, Category, Matches, Runs, Wickets, Base, BotMax]
+    const rawData = [
+        // TEAM INDIA (50+ Players)
+        ["Virat Kohli", "Batsman (IND)", 292, 13848, 5, 2.0, 25.0], ["Rohit Sharma", "Batsman (IND)", 262, 10709, 9, 2.0, 20.0],
+        ["Jasprit Bumrah", "Bowler (IND)", 89, 45, 149, 2.0, 26.0], ["Suryakumar Yadav", "Batsman (IND)", 37, 773, 0, 2.0, 18.0],
+        ["Hardik Pandya", "All-Rounder (IND)", 86, 1769, 84, 2.0, 22.0], ["Rishabh Pant", "Wicketkeeper (IND)", 30, 865, 0, 2.0, 21.0],
+        ["Ravindra Jadeja", "All-Rounder (IND)", 197, 2756, 220, 2.0, 18.0], ["KL Rahul", "Wicketkeeper (IND)", 77, 2851, 0, 2.0, 17.0],
+        ["Shubman Gill", "Batsman (IND)", 44, 2271, 0, 2.0, 20.0], ["Shreyas Iyer", "Batsman (IND)", 62, 2421, 0, 2.0, 16.0],
+        ["Mohammed Shami", "Bowler (IND)", 101, 196, 195, 2.0, 15.0], ["Mohammed Siraj", "Bowler (IND)", 41, 48, 68, 2.0, 17.0],
+        ["Kuldeep Yadav", "Bowler (IND)", 103, 118, 168, 2.0, 16.0], ["Yuzvendra Chahal", "Bowler (IND)", 72, 11, 121, 2.0, 12.0],
+        ["Ravichandran Ashwin", "All-Rounder (IND)", 116, 707, 156, 2.0, 10.0], ["Axar Patel", "All-Rounder (IND)", 57, 481, 60, 2.0, 14.0],
+        ["Ishan Kishan", "Wicketkeeper (IND)", 32, 1060, 0, 1.5, 16.5], ["Sanju Samson", "Wicketkeeper (IND)", 16, 510, 0, 2.0, 15.0],
+        ["Yashasvi Jaiswal", "Batsman (IND)", 17, 502, 0, 1.5, 18.0], ["Rinku Singh", "Batsman (IND)", 31, 725, 0, 1.0, 16.0],
+        ["Ruturaj Gaikwad", "Batsman (IND)", 6, 115, 0, 1.5, 14.0], ["Shivam Dube", "All-Rounder (IND)", 21, 276, 8, 1.5, 13.0],
+        ["Washington Sundar", "All-Rounder (IND)", 19, 265, 18, 1.5, 11.0], ["Arshdeep Singh", "Bowler (IND)", 6, 14, 10, 1.5, 16.0],
+        ["Mukesh Kumar", "Bowler (IND)", 6, 4, 5, 1.0, 8.0], ["Prasidh Krishna", "Bowler (IND)", 17, 2, 29, 1.0, 9.0],
+        ["Deepak Chahar", "Bowler (IND)", 13, 203, 16, 1.5, 12.0], ["Shardul Thakur", "All-Rounder (IND)", 47, 329, 65, 1.5, 10.0],
+        ["Bhuvneshwar Kumar", "Bowler (IND)", 121, 552, 141, 1.5, 8.5], ["Ajinkya Rahane", "Batsman (IND)", 90, 2962, 0, 1.5, 5.0],
+        ["Cheteshwar Pujara", "Batsman (IND)", 5, 51, 0, 1.0, 2.5], ["Mayank Agarwal", "Batsman (IND)", 5, 86, 0, 1.0, 4.0],
+        ["Prithvi Shaw", "Batsman (IND)", 6, 189, 0, 1.0, 7.0], ["Venkatesh Iyer", "All-Rounder (IND)", 2, 24, 0, 1.0, 11.0],
+        ["Nitish Rana", "Batsman (IND)", 1, 7, 0, 1.0, 9.0], ["Krunal Pandya", "All-Rounder (IND)", 5, 130, 2, 1.0, 8.0],
+        ["Ravi Bishnoi", "Bowler (IND)", 1, 8, 1, 1.5, 13.0], ["T Natarajan", "Bowler (IND)", 2, 20, 3, 1.0, 11.0],
+        ["Umran Malik", "Bowler (IND)", 10, 5, 13, 1.0, 9.5], ["Khaleel Ahmed", "Bowler (IND)", 11, 4, 15, 1.0, 8.0],
+        ["Avesh Khan", "Bowler (IND)", 8, 2, 9, 1.0, 10.0], ["Harshal Patel", "Bowler (IND)", 25, 14, 29, 1.5, 12.0],
+        ["Mohit Sharma", "Bowler (IND)", 26, 44, 31, 1.0, 8.0], ["Sandeep Sharma", "Bowler (IND)", 2, 0, 2, 1.0, 7.5],
+        ["Rahul Tewatia", "All-Rounder (IND)", 0, 0, 0, 1.0, 12.0], ["Rahul Tripathi", "Batsman (IND)", 0, 0, 0, 1.0, 10.0],
+        ["Rajat Patidar", "Batsman (IND)", 1, 22, 0, 1.0, 11.0], ["Tilak Varma", "Batsman (IND)", 4, 68, 0, 1.0, 14.0],
+        ["Dhruv Jurel", "Wicketkeeper (IND)", 0, 0, 0, 1.0, 12.5], ["Mayank Yadav", "Bowler (IND)", 0, 0, 0, 0.5, 11.0],
+
+        // AUSTRALIA (30 Players)
+        ["Pat Cummins", "Bowler (AUS)", 88, 388, 141, 2.0, 24.0], ["Mitchell Starc", "Bowler (AUS)", 121, 521, 236, 2.0, 22.0],
+        ["Travis Head", "Batsman (AUS)", 65, 2393, 18, 2.0, 21.0], ["Glenn Maxwell", "All-Rounder (AUS)", 138, 3895, 64, 2.0, 19.0],
+        ["Josh Hazlewood", "Bowler (AUS)", 85, 39, 132, 2.0, 17.0], ["Adam Zampa", "Bowler (AUS)", 99, 186, 169, 2.0, 16.0],
+        ["David Warner", "Batsman (AUS)", 161, 6932, 0, 2.0, 14.0], ["Mitchell Marsh", "All-Rounder (AUS)", 89, 2454, 58, 2.0, 18.0],
+        ["Steve Smith", "Batsman (AUS)", 158, 5356, 28, 2.0, 13.0], ["Marnus Labuschagne", "Batsman (AUS)", 52, 1642, 2, 1.5, 9.0],
+        ["Alex Carey", "Wicketkeeper (AUS)", 78, 1917, 0, 1.5, 11.0], ["Josh Inglis", "Wicketkeeper (AUS)", 21, 391, 0, 1.5, 14.0],
+        ["Cameron Green", "All-Rounder (AUS)", 28, 589, 18, 2.0, 19.0], ["Tim David", "Batsman (AUS)", 4, 18, 0, 1.5, 16.0],
+        ["Marcus Stoinis", "All-Rounder (AUS)", 71, 1554, 46, 2.0, 15.0], ["Nathan Ellis", "Bowler (AUS)", 8, 27, 10, 1.0, 10.0],
+        ["Sean Abbott", "Bowler (AUS)", 21, 206, 26, 1.0, 8.0], ["Ashton Agar", "All-Rounder (AUS)", 22, 285, 21, 1.0, 7.0],
+        ["Matthew Wade", "Wicketkeeper (AUS)", 97, 1867, 0, 1.5, 8.0], ["D'Arcy Short", "All-Rounder (AUS)", 8, 211, 0, 1.0, 6.0],
+        ["Ben McDermott", "Batsman (AUS)", 6, 223, 0, 1.0, 7.0], ["Josh Philippe", "Wicketkeeper (AUS)", 3, 44, 0, 1.0, 6.5],
+        ["Jhye Richardson", "Bowler (AUS)", 15, 68, 27, 1.0, 9.0], ["Jason Behrendorff", "Bowler (AUS)", 14, 18, 18, 1.0, 8.0],
+        ["Riley Meredith", "Bowler (AUS)", 1, 0, 0, 1.0, 5.0], ["Aaron Hardie", "All-Rounder (AUS)", 4, 38, 2, 1.0, 7.5],
+        ["Spencer Johnson", "Bowler (AUS)", 1, 0, 0, 1.0, 12.0], ["Matt Short", "All-Rounder (AUS)", 4, 68, 1, 1.0, 10.0],
+        ["Lance Morris", "Bowler (AUS)", 2, 0, 0, 0.5, 6.0], ["Tanveer Sangha", "Bowler (AUS)", 2, 0, 2, 0.5, 5.0],
+
+        // ENGLAND (30 Players)
+        ["Jos Buttler", "Wicketkeeper (ENG)", 181, 5022, 0, 2.0, 22.0], ["Jonny Bairstow", "Batsman (ENG)", 107, 3868, 0, 2.0, 18.0],
+        ["Joe Root", "Batsman (ENG)", 171, 6522, 26, 2.0, 14.0], ["Ben Stokes", "All-Rounder (ENG)", 114, 3463, 74, 2.0, 21.0],
+        ["Jofra Archer", "Bowler (ENG)", 21, 46, 42, 2.0, 19.0], ["Mark Wood", "Bowler (ENG)", 66, 122, 77, 2.0, 16.0],
+        ["Adil Rashid", "Bowler (ENG)", 135, 755, 199, 2.0, 15.0], ["Moeen Ali", "All-Rounder (ENG)", 138, 2355, 111, 2.0, 13.0],
+        ["Liam Livingstone", "All-Rounder (ENG)", 25, 563, 14, 2.0, 17.5], ["Sam Curran", "All-Rounder (ENG)", 32, 383, 33, 2.0, 18.5],
+        ["Harry Brook", "Batsman (ENG)", 15, 407, 0, 2.0, 19.0], ["Ben Duckett", "Batsman (ENG)", 11, 395, 0, 1.5, 12.0],
+        ["Dawid Malan", "Batsman (ENG)", 30, 1450, 0, 1.5, 11.0], ["Jason Roy", "Batsman (ENG)", 116, 4271, 0, 1.5, 14.0],
+        ["Alex Hales", "Batsman (ENG)", 70, 2419, 0, 1.5, 13.0], ["Phil Salt", "Wicketkeeper (ENG)", 19, 619, 0, 1.5, 18.0],
+        ["Will Jacks", "All-Rounder (ENG)", 7, 263, 4, 1.5, 16.5], ["Reece Topley", "Bowler (ENG)", 29, 30, 46, 1.5, 12.0],
+        ["David Willey", "All-Rounder (ENG)", 73, 627, 94, 1.5, 11.0], ["Chris Woakes", "All-Rounder (ENG)", 122, 1386, 173, 1.5, 12.0],
+        ["Chris Jordan", "Bowler (ENG)", 35, 174, 45, 1.0, 10.0], ["Tymal Mills", "Bowler (ENG)", 0, 0, 0, 1.0, 8.0],
+        ["Olly Stone", "Bowler (ENG)", 8, 20, 8, 1.0, 6.0], ["Saqib Mahmood", "Bowler (ENG)", 8, 14, 14, 1.0, 7.0],
+        ["Matt Parkinson", "Bowler (ENG)", 5, 0, 5, 1.0, 5.0], ["Brydon Carse", "Bowler (ENG)", 14, 140, 15, 1.0, 7.5],
+        ["Rehan Ahmed", "All-Rounder (ENG)", 6, 46, 10, 1.0, 9.0], ["Tom Hartley", "Bowler (ENG)", 2, 0, 0, 0.5, 4.0],
+        ["Gus Atkinson", "Bowler (ENG)", 9, 8, 11, 1.0, 11.0], ["Luke Wood", "Bowler (ENG)", 2, 0, 0, 0.5, 6.0],
+
+        // SOUTH AFRICA (20 Players)
+        ["Kagiso Rabada", "Bowler (RSA)", 101, 408, 157, 2.0, 20.0], ["Anrich Nortje", "Bowler (RSA)", 22, 30, 36, 2.0, 18.0],
+        ["Marco Jansen", "All-Rounder (RSA)", 23, 381, 34, 2.0, 17.5], ["Lungi Ngidi", "Bowler (RSA)", 56, 73, 86, 1.5, 14.0],
+        ["Keshav Maharaj", "Bowler (RSA)", 44, 219, 55, 1.5, 12.0], ["Tabraiz Shamsi", "Bowler (RSA)", 51, 16, 72, 1.5, 13.0],
+        ["Quinton de Kock", "Wicketkeeper (RSA)", 155, 6770, 0, 2.0, 21.0], ["Heinrich Klaasen", "Wicketkeeper (RSA)", 54, 1723, 0, 2.0, 23.0],
+        ["David Miller", "Batsman (RSA)", 173, 4090, 0, 2.0, 16.0], ["Aiden Markram", "All-Rounder (RSA)", 68, 2147, 18, 2.0, 17.0],
+        ["Temba Bavuma", "Batsman (RSA)", 38, 1512, 0, 1.0, 5.0], ["Rassie van der Dussen", "Batsman (RSA)", 62, 2404, 0, 1.5, 11.0],
+        ["Tristan Stubbs", "Wicketkeeper (RSA)", 1, 0, 0, 1.5, 19.0], ["Ryan Rickelton", "Wicketkeeper (RSA)", 2, 15, 0, 1.0, 9.0],
+        ["Gerald Coetzee", "Bowler (RSA)", 14, 52, 31, 1.5, 18.0], ["Nandre Burger", "Bowler (RSA)", 3, 0, 5, 1.0, 13.0],
+        ["Reeza Hendricks", "Batsman (RSA)", 34, 955, 0, 1.0, 9.0], ["Wayne Parnell", "All-Rounder (RSA)", 73, 532, 99, 1.0, 8.0],
+        ["Donovan Ferreira", "All-Rounder (RSA)", 0, 0, 0, 1.0, 10.0], ["Dewald Brevis", "Batsman (RSA)", 0, 0, 0, 1.0, 14.0],
+
+        // NEW ZEALAND (20 Players)
+        ["Kane Williamson", "Batsman (NZ)", 165, 6810, 37, 2.0, 18.0], ["Trent Boult", "Bowler (NZ)", 114, 185, 211, 2.0, 21.0],
+        ["Tim Southee", "Bowler (NZ)", 161, 747, 221, 1.5, 14.0], ["Lockie Ferguson", "Bowler (NZ)", 65, 78, 99, 1.5, 16.0],
+        ["Mitchell Santner", "All-Rounder (NZ)", 104, 1341, 105, 1.5, 14.5], ["Matt Henry", "Bowler (NZ)", 82, 305, 141, 1.5, 13.0],
+        ["Rachin Ravindra", "All-Rounder (NZ)", 25, 820, 18, 2.0, 19.5], ["Daryl Mitchell", "All-Rounder (NZ)", 39, 1577, 23, 2.0, 18.0],
+        ["Devon Conway", "Wicketkeeper (NZ)", 32, 1246, 0, 2.0, 17.0], ["Finn Allen", "Batsman (NZ)", 23, 622, 0, 1.5, 15.0],
+        ["Glenn Phillips", "All-Rounder (NZ)", 30, 584, 15, 1.5, 17.0], ["Mark Chapman", "Batsman (NZ)", 14, 345, 0, 1.0, 11.0],
+        ["Jimmy Neesham", "All-Rounder (NZ)", 76, 1437, 69, 1.5, 12.0], ["Ish Sodhi", "Bowler (NZ)", 52, 142, 63, 1.0, 9.0],
+        ["Kyle Jamieson", "Bowler (NZ)", 19, 115, 14, 1.5, 14.0], ["Will Young", "Batsman (NZ)", 30, 1060, 0, 1.0, 8.0],
+        ["Tom Latham", "Wicketkeeper (NZ)", 147, 4084, 0, 1.5, 8.0], ["Michael Bracewell", "All-Rounder (NZ)", 19, 428, 15, 1.0, 11.0],
+        ["Colin Munro", "Batsman (NZ)", 57, 1271, 7, 1.0, 10.0], ["Adam Milne", "Bowler (NZ)", 49, 168, 57, 1.0, 8.0],
+
+        // PAKISTAN (20 Players)
+        ["Babar Azam", "Batsman (PAK)", 117, 5729, 0, 2.0, 22.0], ["Mohammad Rizwan", "Wicketkeeper (PAK)", 74, 2088, 0, 2.0, 18.0],
+        ["Shaheen Afridi", "Bowler (PAK)", 53, 181, 104, 2.0, 23.0], ["Haris Rauf", "Bowler (PAK)", 37, 52, 69, 2.0, 19.0],
+        ["Naseem Shah", "Bowler (PAK)", 14, 28, 32, 2.0, 18.5], ["Shadab Khan", "All-Rounder (PAK)", 70, 855, 85, 2.0, 16.0],
+        ["Mohammad Nawaz", "All-Rounder (PAK)", 37, 362, 43, 1.5, 11.0], ["Fakhar Zaman", "Batsman (PAK)", 82, 3492, 1, 2.0, 15.0],
+        ["Imam-ul-Haq", "Batsman (PAK)", 72, 3138, 0, 1.5, 9.0], ["Abdullah Shafique", "Batsman (PAK)", 12, 416, 0, 1.0, 10.0],
+        ["Saim Ayub", "Batsman (PAK)", 1, 0, 0, 1.0, 13.0], ["Azam Khan", "Wicketkeeper (PAK)", 0, 0, 0, 1.0, 12.0],
+        ["Iftikhar Ahmed", "All-Rounder (PAK)", 28, 614, 16, 1.5, 14.0], ["Mohammad Wasim Jr", "Bowler (PAK)", 20, 96, 34, 1.0, 11.0],
+        ["Hasan Ali", "Bowler (PAK)", 66, 383, 100, 1.5, 10.0], ["Mohammad Amir", "Bowler (PAK)", 61, 363, 81, 1.5, 15.0],
+        ["Imad Wasim", "All-Rounder (PAK)", 55, 986, 44, 1.5, 13.0], ["Zaman Khan", "Bowler (PAK)", 1, 0, 0, 1.0, 12.0],
+        ["Abrar Ahmed", "Bowler (PAK)", 0, 0, 0, 0.5, 8.0], ["Usama Mir", "Bowler (PAK)", 12, 67, 15, 1.0, 7.0],
+
+        // WEST INDIES (20 Players)
+        ["Nicholas Pooran", "Wicketkeeper (WI)", 61, 1983, 0, 2.0, 23.0], ["Andre Russell", "All-Rounder (WI)", 56, 1034, 70, 2.0, 20.0],
+        ["Sunil Narine", "All-Rounder (WI)", 65, 363, 92, 2.0, 18.0], ["Jason Holder", "All-Rounder (WI)", 138, 2237, 159, 2.0, 14.0],
+        ["Alzarri Joseph", "Bowler (WI)", 65, 360, 108, 2.0, 17.0], ["Akeal Hosein", "Bowler (WI)", 38, 273, 57, 1.5, 15.0],
+        ["Kyle Mayers", "All-Rounder (WI)", 28, 660, 14, 1.5, 16.0], ["Rovman Powell", "Batsman (WI)", 55, 975, 3, 1.5, 17.0],
+        ["Shimron Hetmyer", "Batsman (WI)", 53, 1515, 0, 1.5, 15.0], ["Brandon King", "Batsman (WI)", 34, 1065, 0, 1.5, 13.0],
+        ["Shai Hope", "Wicketkeeper (WI)", 121, 5132, 0, 1.5, 12.0], ["Roston Chase", "All-Rounder (WI)", 45, 757, 28, 1.5, 11.0],
+        ["Romario Shepherd", "All-Rounder (WI)", 28, 335, 24, 1.5, 15.0], ["Gudakesh Motie", "Bowler (WI)", 11, 33, 22, 1.0, 11.0],
+        ["Sherfane Rutherford", "All-Rounder (WI)", 0, 0, 0, 1.0, 14.0], ["Evin Lewis", "Batsman (WI)", 57, 1847, 0, 1.5, 13.0],
+        ["Shamar Joseph", "Bowler (WI)", 0, 0, 0, 1.0, 16.0], ["Keemo Paul", "All-Rounder (WI)", 33, 274, 33, 1.0, 9.0],
+        ["Oshane Thomas", "Bowler (WI)", 20, 13, 27, 1.0, 7.0], ["Johnson Charles", "Wicketkeeper (WI)", 58, 1537, 0, 1.0, 11.0],
+
+        // SL / BAN / AFG & ASSOCIATES (20+ Players)
+        ["Wanindu Hasaranga", "All-Rounder (SL)", 54, 896, 84, 2.0, 21.0], ["Maheesh Theekshana", "Bowler (SL)", 36, 126, 53, 1.5, 16.0],
+        ["Matheesha Pathirana", "Bowler (SL)", 12, 10, 17, 1.5, 19.0], ["Dushmantha Chameera", "Bowler (SL)", 52, 145, 56, 1.0, 11.0],
+        ["Kusal Mendis", "Wicketkeeper (SL)", 130, 3509, 0, 1.5, 12.0], ["Charith Asalanka", "Batsman (SL)", 59, 1774, 5, 1.5, 11.0],
+        ["Rashid Khan", "All-Rounder (AFG)", 103, 1322, 190, 2.0, 24.0], ["Rahmanullah Gurbaz", "Wicketkeeper (AFG)", 35, 1299, 0, 1.5, 18.0],
+        ["Mujeeb Ur Rahman", "Bowler (AFG)", 75, 138, 101, 1.5, 14.0], ["Fazalhaq Farooqi", "Bowler (AFG)", 29, 30, 41, 1.5, 15.0],
+        ["Mohammad Nabi", "All-Rounder (AFG)", 156, 3232, 163, 1.5, 13.0], ["Naveen-ul-Haq", "Bowler (AFG)", 15, 25, 22, 1.5, 16.0],
+        ["Shakib Al Hasan", "All-Rounder (BAN)", 247, 7570, 317, 2.0, 18.0], ["Mustafizur Rahman", "Bowler (BAN)", 103, 131, 162, 1.5, 15.0],
+        ["Taskin Ahmed", "Bowler (BAN)", 70, 169, 95, 1.0, 12.0], ["Litton Das", "Wicketkeeper (BAN)", 89, 2563, 0, 1.5, 10.0],
+        ["Sikandar Raza", "All-Rounder (ZIM)", 142, 4154, 88, 1.5, 17.0], ["Paul Stirling", "Batsman (IRE)", 158, 5623, 43, 1.0, 10.0],
+        ["Saurabh Netravalkar", "Bowler (USA)", 48, 115, 73, 1.0, 13.0], ["Corey Anderson", "All-Rounder (USA)", 49, 1109, 60, 1.0, 9.0]
+    ];
+
+    // Map raw data into objects
+    const elitePlayers = rawData.map(p => ({
+        name: p[0], cat: p[1], stats: `M: ${p[2]} | R: ${p[3]} | W: ${p[4]}`, base: p[5], botMax: p[6]
+    }));
+
+    // Auto Generator Function for infinite players
+    function generateFillerPlayers(amountToGenerate) {
+        let roles = ["Batsman", "Bowler", "All-Rounder", "Wicketkeeper"];
+        let fNames = ["Alex", "Raj", "Sam", "Chris", "Liam", "David", "Ali", "Tom", "Haris", "Matt"];
+        let lNames = ["Smith", "Khan", "Sharma", "Williams", "Patel", "Wood", "Zadran", "Jones"];
+        
+        let fillers = [];
+        for(let i=0; i<amountToGenerate; i++) {
+            let role = roles[Math.floor(Math.random()*roles.length)];
+            let base = 0.5; // Fixed base for uncapped
+            fillers.push({
+                name: `${fNames[Math.floor(Math.random()*fNames.length)]} ${lNames[Math.floor(Math.random()*lNames.length)]} ${i}`,
+                cat: `${role} (Uncapped/Draft)`,
+                stats: `M: ${Math.floor(Math.random()*20)} | R: ${Math.floor(Math.random()*300)} | W: ${Math.floor(Math.random()*15)}`,
+                base: base,
+                botMax: base + (Math.random() * 4.0) // Safely bid up to 4.5 Cr
+            });
+        }
+        return fillers;
+    }
+
+    const gameModes = {
+        IPL: {
+            title: "🏆 Mega IPL Auction", budget: 100.0, minPlayers: 20, maxPlayers: 25,
+            teams: [
+                { name: "MI", color: "#004BA0", badge: "MI" }, { name: "CSK", color: "#F9CD05", badge: "CSK" },
+                { name: "RCB", color: "#EC1C24", badge: "RCB" }, { name: "KKR", color: "#2E0854", badge: "KKR" },
+                { name: "SRH", color: "#FF822A", badge: "SRH" }, { name: "RR", color: "#EA1A85", badge: "RR" },
+                { name: "DC", color: "#00008B", badge: "DC" }, { name: "PBKS", color: "#ED1B24", badge: "PBKS" },
+                { name: "LSG", color: "#1F9EBA", badge: "LSG" }, { name: "GT", color: "#1C2C46", badge: "GT" }
+            ]
+        },
+        INTL: {
+            title: "🌍 International Draft", budget: 150.0, minPlayers: 18, maxPlayers: 22,
+            teams: [
+                { name: "Australia", color: "#333", badge: "🇦🇺" }, { name: "India", color: "#333", badge: "🇮🇳" },
+                { name: "Pakistan", color: "#333", badge: "🇵🇰" }, { name: "Bangladesh", color: "#333", badge: "🇧🇩" },
+                { name: "Sri Lanka", color: "#333", badge: "🇱🇰" }, { name: "West Indies", color: "#333", badge: "🌴" },
+                { name: "South Africa", color: "#333", badge: "🇿🇦" }, { name: "Afghanistan", color: "#333", badge: "🇦🇫" },
+                { name: "New Zealand", color: "#333", badge: "🇳🇿" }, { name: "England", color: "#333", badge: "🏴󠁧󠁢󠁥󠁮󠁧󠁿" },
+                { name: "Ireland", color: "#333", badge: "🇮🇪" }, { name: "Scotland", color: "#333", badge: "🏴󠁧󠁢󠁳󠁣󠁴󠁿" },
+                { name: "UAE", color: "#333", badge: "🇦🇪" }, { name: "Zimbabwe", color: "#333", badge: "🇿🇼" },
+                { name: "Netherlands", color: "#333", badge: "🇳🇱" }, { name: "USA", color: "#333", badge: "🇺🇸" }
+            ]
+        }
+    };
+
+    // --- STATE VARIABLES ---
+    let currentMode = null;
+    let myTeam = null;
+    let teams = {}; 
+    let activePlayers = [];
+    let currentPlayerIndex = -1;
+    let currentBid = 0.0;
+    let currentBidder = "None";
+    let isAuctionActive = false;
+    let botWarInterval = null; // Stored to allow skipping
+
+    // --- 1. MENUS & SETUP ---
+    function selectMode(mode) {
+        currentMode = gameModes[mode];
+        
+        let generatedPlayers = generateFillerPlayers(400); // Massive backup pool
+        let allPoolPlayers = [...elitePlayers, ...generatedPlayers];
+        activePlayers = allPoolPlayers.sort(() => Math.random() - 0.5); // Shuffle
+        
+        document.getElementById('main-menu').style.display = 'none';
+        document.getElementById('setup-screen').style.display = 'block';
+        document.getElementById('setup-title').innerText = `Select Your Team (${currentMode.title})`;
+
+        const grid = document.getElementById('team-selection');
+        grid.innerHTML = "";
+        currentMode.teams.forEach(team => {
+            grid.innerHTML += `
+                <button class="team-btn" onclick="startGame('${team.name}')">
+                    <div class="logo-badge" style="background-color: ${team.color}">${team.badge}</div>
+                    ${team.name}
+                </button>
+            `;
+        });
+    }
+
+    function startGame(selectedTeamName) {
+        myTeam = currentMode.teams.find(t => t.name === selectedTeamName);
+        
+        currentMode.teams.forEach(t => {
+            teams[t.name] = { data: t, budget: currentMode.budget, players: [] };
+        });
+
+        document.getElementById('setup-screen').style.display = 'none';
+        document.getElementById('auction-screen').style.display = 'block';
+        document.getElementById('auction-title').innerText = currentMode.title;
+        document.getElementById('my-team-name').innerHTML = `${myTeam.badge} ${myTeam.name}`;
+        
+        document.getElementById('max-players-ui').innerText = currentMode.maxPlayers;
+        document.getElementById('min-players-ui').innerText = currentMode.minPlayers;
+
+        renderBotDashboards();
+        loadNextPlayer();
+    }
+
+    function renderBotDashboards() {
+        const grid = document.getElementById('bot-dashboards');
+        grid.innerHTML = "";
+        currentMode.teams.forEach(t => {
+            if (t.name !== myTeam.name) {
+                grid.innerHTML += `
+                    <div class="bot-card" id="card-${t.name}">
+                        <div style="font-weight: bold; margin-bottom: 5px;">${t.badge} ${t.name}</div>
+                        💰 <span id="budget-${t.name}">${currentMode.budget.toFixed(1)}</span> Cr | 
+                        👥 <span id="count-${t.name}">0</span>/${currentMode.maxPlayers}
+                    </div>
+                `;
+            }
+        });
+    }
+
+    function updateUI() {
+        document.getElementById('my-budget').innerText = teams[myTeam.name].budget.toFixed(1);
+        document.getElementById('my-count').innerText = teams[myTeam.name].players.length;
+        
+        currentMode.teams.forEach(t => {
+            if (t.name !== myTeam.name) {
+                document.getElementById(`budget-${t.name}`).innerText = teams[t.name].budget.toFixed(1);
+                document.getElementById(`count-${t.name}`).innerText = teams[t.name].players.length;
+            }
+        });
+
+        document.getElementById('current-bid').innerText = currentBid.toFixed(1);
+        
+        let bidderDisplay = currentBidder;
+        if(currentBidder !== "None" && currentBidder !== myTeam.name) {
+            let botBadge = currentMode.teams.find(t => t.name === currentBidder).badge;
+            bidderDisplay = `${botBadge} ${currentBidder}`;
+        } else if (currentBidder === myTeam.name) {
+            bidderDisplay = `👤 YOU`;
+        }
+        document.getElementById('current-bidder').innerText = bidderDisplay;
+    }
+
+    function logMessage(msg, color="white") {
+        const logBox = document.getElementById('log-box');
+        logBox.innerHTML += `<div class="log-entry" style="color: ${color}">> ${msg}</div>`;
+        logBox.scrollTop = logBox.scrollHeight;
+    }
+
+    // --- CHEAT CODE ---
+    function cheatMoney() {
+        teams[myTeam.name].budget += 20.0;
+        logMessage(`🤑 CHEAT ACTIVATED: Secret sponsor added 20 Cr to your purse!`, "#fbbf24");
+        updateUI();
+    }
+
+    // --- AUCTION LOGIC ---
+    function canBid(teamName, bidAmount) {
+        let team = teams[teamName];
+        if (team.players.length >= currentMode.maxPlayers) return false;
+        
+        let playersNeeded = Math.max(0, currentMode.minPlayers - team.players.length);
+        let budgetAfterBid = team.budget - bidAmount;
+        let requiredReserve = (playersNeeded - 1) * 0.5; // 0.5 Cr reserve
+        return budgetAfterBid >= requiredReserve;
+    }
+
+    function loadNextPlayer() {
+        currentPlayerIndex++;
+        if (currentPlayerIndex >= activePlayers.length) return;
+
+        let p = activePlayers[currentPlayerIndex];
+        currentBid = p.base;
+        currentBidder = "None";
+        isAuctionActive = true;
+        clearInterval(botWarInterval); // clear any stuck intervals
+
+        document.getElementById('p-name').innerText = p.name;
+        document.getElementById('p-category').innerText = p.cat;
+        document.getElementById('p-stats').innerText = p.stats;
+        document.getElementById('p-base').innerText = p.base.toFixed(1);
+        
+        document.getElementById('btn-bid').style.display = "inline-block";
+        document.getElementById('btn-pass').style.display = "inline-block";
+        document.getElementById('btn-skip').style.display = "inline-block";
+        document.getElementById('btn-next').style.display = "none";
+        
+        if(teams[myTeam.name].players.length >= currentMode.maxPlayers) {
+            document.getElementById('btn-bid').disabled = true;
+            logMessage(`⚠️ Your squad is full! You can only Pass or Skip now.`, "#ef4444");
+        } else {
+            document.getElementById('btn-bid').disabled = false;
+        }
+        
+        document.getElementById('log-box').innerHTML = ""; 
+        updateUI();
+        logMessage(`🎯 Under the Hammer: ${p.name} [Base: ${p.base} Cr]`, "#38bdf8");
+    }
+
+    function userBid() {
+        if (!isAuctionActive) return;
+        let nextBid = currentBidder === "None" ? currentBid : currentBid + 0.5;
+
+        if (!canBid(myTeam.name, nextBid)) {
+            alert(`Not enough budget! You must keep money reserved for minimum squad size.`);
+            return;
+        }
+
+        currentBid = nextBid;
+        currentBidder = myTeam.name;
+        logMessage(`👤 YOU bid ${currentBid.toFixed(1)} Cr`, "#4ade80");
+        updateUI();
+
+        document.getElementById('btn-bid').disabled = true;
+        setTimeout(botReaction, 700); 
+    }
+
+    function botReaction() {
+        if (!isAuctionActive) return;
+        let p = activePlayers[currentPlayerIndex];
+        let nextBid = currentBid + 0.5;
+
+        let willingBots = currentMode.teams.filter(t => 
+            t.name !== myTeam.name && p.botMax >= nextBid && canBid(t.name, nextBid)
+        );
+
+        if (willingBots.length > 0) {
+            let chosenBot = willingBots[Math.floor(Math.random() * willingBots.length)].name;
+            currentBid = nextBid;
+            currentBidder = chosenBot;
+            logMessage(`🤖 ${chosenBot} counters! Bid is ${currentBid.toFixed(1)} Cr`, "#fbbf24");
+            updateUI();
+            
+            if(teams[myTeam.name].players.length < currentMode.maxPlayers) {
+                document.getElementById('btn-bid').disabled = false; 
+            }
+        } else {
+            logMessage(`🤫 No bot countered. You hold the highest bid!`, "#94a3b8");
+            document.getElementById('btn-bid').disabled = false;
+        }
+    }
+
+    function userPass() {
+        if (!isAuctionActive) return;
+        
+        document.getElementById('btn-bid').disabled = true;
+        document.getElementById('btn-pass').style.display = "none";
+        
+        if (currentBidder === myTeam.name) {
+            endPlayerAuction(); 
+        } else {
+            logMessage(`👤 You folded. Watching bots fight...`, "#94a3b8");
+            simulateBotWar();
+        }
+    }
+
+    // THE SKIP FEATURE
+    function skipPlayer() {
+        if (!isAuctionActive) return;
+        clearInterval(botWarInterval); // Stop bots instantly
+        isAuctionActive = false;
+        let p = activePlayers[currentPlayerIndex];
+
+        logMessage(`⏭️ ADMIN SKIP: ${p.name} forced UNSOLD instantly!`, "#ef4444");
+        
+        document.getElementById('btn-bid').style.display = "none";
+        document.getElementById('btn-pass').style.display = "none";
+        document.getElementById('btn-skip').style.display = "none";
+        document.getElementById('btn-next').style.display = "inline-block";
+        updateUI();
+    }
+
+    // Bots fighting amongst themselves
+    function simulateBotWar() {
+        let p = activePlayers[currentPlayerIndex];
+
+        botWarInterval = setInterval(() => {
+            let nextBid = currentBidder === "None" ? currentBid : currentBid + 0.5;
+            let willingBots = currentMode.teams.filter(t => 
+                t.name !== myTeam.name && t.name !== currentBidder && p.botMax >= nextBid && canBid(t.name, nextBid)
+            );
+
+            if (willingBots.length > 0) {
+                let chosenBot = willingBots[Math.floor(Math.random() * willingBots.length)].name;
+                currentBid = nextBid;
+                currentBidder = chosenBot;
+                logMessage(`🤖 ${chosenBot} raises! Bid: ${currentBid.toFixed(1)} Cr`, "#fbbf24");
+                updateUI();
+            } else {
+                clearInterval(botWarInterval);
+                endPlayerAuction();
+            }
+        }, 500); 
+    }
+
+    function endPlayerAuction() {
+        isAuctionActive = false;
+        let p = activePlayers[currentPlayerIndex];
+
+        document.getElementById('btn-bid').style.display = "none";
+        document.getElementById('btn-pass').style.display = "none";
+        document.getElementById('btn-skip').style.display = "none";
+        document.getElementById('btn-next').style.display = "inline-block";
+
+        if (currentBidder === "None") {
+            logMessage(`💨 UNSOLD! No one bid for ${p.name}.`, "#ef4444");
+        } else {
+            logMessage(`🔨 SOLD! ${p.name} goes to ${currentBidder} for ${currentBid.toFixed(1)} Cr!`, "#4ade80");
+            
+            teams[currentBidder].budget -= currentBid;
+            teams[currentBidder].players.push(p.name);
+
+            if (currentBidder === myTeam.name) {
+                document.getElementById('my-roster').innerHTML += `<li><span>${p.name}</span> <span>${currentBid.toFixed(1)} Cr</span></li>`;
+            }
+        }
+        updateUI();
+    }
+</script>
+
+</body>
+</html>
